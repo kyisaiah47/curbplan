@@ -103,7 +103,6 @@ section.wrap{padding-block:clamp(2.75rem,6vw,5rem) 0}
 .peer li+li{margin-top:.35rem}
 details{margin-top:1.25rem}
 summary{cursor:pointer;font-weight:750;padding:.7rem 0;width:fit-content}
-#trace{padding:0 0 0 2rem;font-size:1rem;overflow-wrap:anywhere}
 
 /* Agent network */
 body>.bar{width:100%;padding-inline:max(1.25rem,calc((100% - 76rem)/2));background:var(--yellow)}
@@ -123,16 +122,14 @@ section.live{padding-top:2.75rem}
 .node{position:relative;background:#fff;border:2px solid var(--ink);border-radius:8px;padding:.9rem 1.1rem}
 .node h3{font-family:var(--mono);font-weight:700;font-size:1.15rem}
 .node p{margin-top:.3rem}
-.node[data-calls]{background:var(--yellow)}
-.node[data-calls]::after{content:attr(data-calls);display:block;font-weight:800;margin-top:.4rem}
 .lanes{position:relative;isolation:isolate;display:grid;grid-auto-rows:1fr;gap:.75rem}
-.lanes .node::before{content:"";position:absolute;z-index:-1;top:50%;inset-inline:calc(-1.75rem - 2px);border-top:2px solid var(--ink)}
-.lanes::before,.lanes::after{content:"";position:absolute;top:calc(12.5% - .28rem);bottom:calc(12.5% - .28rem);border-left:2px solid var(--ink)}
+.lanes .node::before{content:"";position:absolute;z-index:-1;top:50%;left:calc(-1.75rem - 2px);right:50%;border-top:2px solid var(--ink)}
+.lanes::before{content:"";position:absolute;top:calc(12.5% - .28rem);bottom:calc(12.5% - .28rem);border-left:2px solid var(--ink)}
+.lanes li:first-child::before{right:calc(-3.5rem - 2px)}
+.map .action{align-self:start}
 .lanes::before{right:calc(100% + 1.75rem)}
-.lanes::after{left:calc(100% + 1.75rem)}
-.front::before,.action::before{content:"";position:absolute;top:50%;width:1.75rem;border-top:2px solid var(--ink)}
+.front::before{content:"";position:absolute;top:50%;width:1.75rem;border-top:2px solid var(--ink)}
 .front::before{left:100%}
-.action::before{right:100%}
 .files{margin-top:1.25rem}
 .files li{display:grid;grid-template-columns:19rem 1fr;gap:.2rem 2rem;padding:1rem 0;border-top:1px solid var(--line)}
 .files a{font-weight:750;font-size:1.1rem;width:fit-content}
@@ -143,14 +140,13 @@ dialog{width:min(30rem,calc(100% - 2rem));border:3px solid var(--ink);border-rad
 dialog::backdrop{background:#1d2326b3}
 dialog p{margin-top:.75rem}
 dialog .actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.4rem}
-#origin{font-weight:750;overflow-wrap:anywhere}
 
 @media(max-width:60rem){
   .signs{grid-template-columns:repeat(2,1fr)}
   .group{grid-template-columns:15rem 1fr;gap:1rem 1.75rem}
   .map{grid-template-columns:1fr;gap:1.5rem}
   .lanes{grid-auto-rows:auto}
-  .map .node::before,.lanes::before,.lanes::after{display:none}
+  .map .node::before,.lanes::before{display:none}
 }
 @media(max-width:46rem){
   .hero,.live,.group{grid-template-columns:minmax(0,1fr)}
@@ -171,6 +167,105 @@ dialog .actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.4rem}
 }
 @media(max-width:34rem){.signs{grid-template-columns:1fr}.peer>button,.peer>.button{width:100%}}
 @media(prefers-reduced-motion:reduce){.picker img{transition:none}.picker button:hover img{transform:none}}
+
+/* Assistant. Adapted from the agentify-website skill (Apache 2.0, see licenses/). */
+.bar nav{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem}
+#assistant>p{max-width:62ch;margin-top:.75rem}
+#assistant .lead{font-size:1.25rem;line-height:1.45}
+#assistant-status{font-weight:700}
+/* The runtime reads these variables for its chat, settings and agent panels.
+   The chat background below also uses --ns-bg. White text sits on --ns-primary (the
+   visitor's messages, Send, and the chat form and settings buttons) and on --ns-accent
+   (Send while a turn is steered), so give both at least 4.5:1 contrast with white.
+   --ns-accent also underlines the chat header. */
+#agent-app {
+  --ns-font: Overpass, "Helvetica Neue", Arial, sans-serif;
+  --ns-bg: #ffffff;
+  --ns-fg: #1d2326;
+  --ns-primary: #0b4f9e;
+  --ns-accent: #1d2326;
+  --ns-border: #c3c9cb;
+  --ns-panelbg: #ffffff;
+  --ns-msgbg: #eef0f0;
+  --ns-muted: #4a5358;
+  margin-top: 1.5rem;
+}
+
+.assistant-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+/* Set the height once the runtime has mounted the chat, so a failed load leaves no
+   empty box. */
+#agent-app.ns-composed-app [data-ns-slot="chat"] { height: 600px; }
+/* The runtime gives the chat no background of its own. Keep --ns-msgbg different from
+   --ns-bg, or bot replies lose their bubble. */
+#agent-app .ns-chat { background: var(--ns-bg); }
+
+/* Site-wide form rules often stretch the runtime's own controls. Undo them here. */
+#agent-app input[type="checkbox"],
+#agent-app input[type="radio"] { width: auto; }
+#agent-app .ns-header { flex-wrap: wrap; }
+/* Site label rules add margins and bold text, and the inputs inside the labels inherit
+   the weight. */
+#agent-app .ns-settings-body label { margin: 4px 0; font-weight: 400; }
+/* Chat forms label radio groups with a legend, so site legend fonts would reach them. */
+#agent-app .ns-w-label { font-family: inherit; }
+/* Site label rules add margins to chat form fields and make their options bold. */
+#agent-app .ns-widget label { margin: 0; }
+#agent-app .ns-w-radio label,
+#agent-app .ns-w-multi label,
+#agent-app .ns-w-toggle { font-weight: 400; }
+/* The runtime sizes radio and multi-choice options but not the checkbox label. */
+#agent-app .ns-w-toggle { font-size: 13px; }
+/* The runtime spaces its buttons with gap. A site's button margin pushes Send below the input. */
+#agent-app button { margin: 0; }
+/* Chat choices are buttons with a light background. A site's button color can hide their
+   titles. */
+#agent-app .ns-w-choice { color: var(--ns-fg); }
+/* A site's button:hover background also reaches the runtime's plain buttons, behind
+   their dark text. Keep the runtime's own backgrounds. */
+#agent-app .ns-devtoggle:not(.on):hover,
+#agent-app .ns-modal-close:hover { background: transparent; }
+#agent-app .ns-w-choice:disabled:hover { background: #fafbfc; }
+/* The runtime's message rule hides the partner consent card's own background, and its
+   Decline label then has too little contrast. */
+#agent-app .ns-consent { background: #fffbeb; }
+/* While a consent card waits, the status line above it already says "Contacting", though
+   nothing has been sent. Hide it until the visitor answers. */
+#agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status { display: none; }
+/* Long links in a reply would run out of the bubble on a phone. "anywhere" would also
+   let the consent card's buttons shrink and split their labels. */
+#agent-app .ns-msg { overflow-wrap: break-word; }
+/* On a phone the consent card is too narrow for its three buttons in one row, and
+   "Always allow" breaks onto two lines. Keep each label whole and wrap the row. */
+#agent-app .ns-consent-actions { flex-wrap: wrap; }
+#agent-app .ns-consent-actions button { white-space: nowrap; }
+
+/* site.js and the runtime add their confirmation dialogs to <body>, outside #agent-app.
+   Site h2 rules reach the heading, and the two buttons touch. A right margin keeps
+   wrapped buttons lined up on the left. */
+body > dialog h2 { margin: 0 0 12px; font: 700 1.25em Overpass, Arial, sans-serif; }
+body > dialog button { margin: 0 8px 8px 0; }
+/* site.js's dialog: the details in two columns, and a plain decline button, so the two
+   choices do not look the same. */
+.assistant-review { max-width: 640px; width: 85%; max-height: 85vh; overflow: auto; border: 1px solid #888; border-radius: 12px; padding: 24px; font: 16px Overpass, Arial, sans-serif; }
+.assistant-review dl { display: grid; grid-template-columns: fit-content(40%) 1fr; gap: 4px 16px; margin: 12px 0; }
+.assistant-review dt { font-weight: 600; }
+.assistant-review dd { margin: 0; overflow-wrap: anywhere; }
+.assistant-review details { margin: 12px 0; }
+.assistant-review pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.assistant-review .assistant-decline { background: transparent; color: inherit; border: 1px solid currentColor; }
+
+@media (max-width: 760px) {
+  .assistant-panels { grid-template-columns: 1fr; }
+  /* On a phone, each detail goes under its label, so an email is not split. */
+  .assistant-review dl { grid-template-columns: 1fr; gap: 0; }
+  .assistant-review dd { margin-bottom: 8px; }
+}
 
 /*! Fonts: Overpass and Overpass Mono
 Copyright 2021 The Overpass Project Authors (https://github.com/RedHatOfficial/Overpass)

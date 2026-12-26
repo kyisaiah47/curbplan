@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "curbplan",
+      "front_man": "planner",
+      "aliases": [
+        "curbplan",
+        "planner"
+      ],
+      "url": "curbplan"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

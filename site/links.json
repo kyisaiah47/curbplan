@@ -1,1 +1,6 @@
-{"version":1,"networks":{"curbplan":{"handoff":"https://raw.githubusercontent.com/kyisaiah47/curbplan/main/peer/handoff"}}}
+{
+  "version": 1,
+  "networks": {
+    "curbplan": {}
+  }
+}

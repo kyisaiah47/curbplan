@@ -9,20 +9,21 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="CurbPlan">
 <meta property="og:description" content="A source-linked move-out checklist for NYC renters.">
-<meta property="og:image" content="https://curbplan-source-linked-nyc-move-out-checklist-7m8bfc9qd5.openbot.site/images/preview.jpg">
+<meta property="og:image" content="https://curbplan.vercel.app/images/preview.jpg">
 <meta property="og:image:alt" content="CurbPlan start screen with a list box and six household items lined up on a curb.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="preload" href="./fonts/overpass.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./style.css">
 <script type="module" src="./app.js"></script>
+<script type="module" src="./site.js"></script>
 </head>
 <body>
 <a class="skip" href="#items">Skip to your list</a>
 <div class="scene">
   <header class="bar wrap">
     <a class="brand" href="./"><img src="./favicon.svg" alt="" width="32" height="32">CurbPlan</a>
-    <a href="./network.html">Agent network</a>
+    <nav><a href="#assistant">Ask the assistant</a><a href="./network.html">Agent network</a></nav>
   </header>
   <main>
     <form id="inventory">
@@ -61,7 +62,7 @@
         <div class="wrap">
           <button type="submit" id="run">Build my checklist</button>
           <button class="secondary" type="button" id="sample">Try an example</button>
-          <p>Your list stays in this browser.</p>
+          <p>Your list stays in this browser unless you ask the assistant.</p>
           <p class="status" id="status" role="status" aria-live="polite"></p>
         </div>
       </div>
@@ -71,11 +72,23 @@
       <div class="result-head"><h2 id="results-title" tabindex="-1">Your checklist</h2><button class="secondary" id="download">Download checklist</button></div>
       <div id="results"></div>
       <div class="peer">
-        <div><h3>What should I arrange first?</h3><p>A separate handoff agent can point out the tasks that need a head start. It asks before it contacts anything.</p></div>
-        <button class="secondary" id="handoff">Check before move-out</button>
-        <ul id="notes"></ul>
+        <div><h3>What to arrange first</h3><ul id="notes"></ul></div>
       </div>
-      <details><summary>Agent activity</summary><ol id="trace"></ol></details>
+    </section>
+
+    <section id="assistant" class="wrap" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Not sure what it counts as? Ask.</h2>
+      <p class="lead">Describe things your way, like “old gaming tower” or “mini fridge”. The assistant finds the rule for each one and can add it to your list.</p>
+      <p>It runs on your own AI provider key. Your messages and your list go to the provider you pick. It asks before it changes your list or contacts another site.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, it could not load. The checklist above still works.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div data-ns-slot="settings"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+      </div>
     </section>
 
     <section id="guide" class="wrap" aria-labelledby="guide-title">
@@ -97,13 +110,5 @@
   </main>
 </div>
 <footer class="wrap"><p>CurbPlan is an independent guide for NYC residential buildings, not a city service.</p><a href="https://portal.311.nyc.gov/">Visit NYC311</a></footer>
-<dialog id="consent" aria-labelledby="consent-title">
-  <form method="dialog">
-    <h2 id="consent-title">Allow peer contact?</h2>
-    <p id="purpose"></p><p id="origin"></p>
-    <p>The request downloads public files. Your items stay here.</p>
-    <div class="actions"><button class="secondary" value="no" autofocus>Decline</button><button value="yes">Allow once</button></div>
-  </form>
-</dialog>
 </body>
 </html>

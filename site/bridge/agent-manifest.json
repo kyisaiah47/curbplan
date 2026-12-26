@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "curbplan"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

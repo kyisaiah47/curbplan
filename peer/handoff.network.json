@@ -1,4 +1,27 @@
 {
-  "metadata":{"name":"handoff","description":"Checks a set of disposal routes for things a mover should arrange ahead."},
-  "tools":[{"name":"handoff","function":{"description":"Summarize lead-time and preparation reminders from route codes.","parameters":{"type":"object","properties":{"routes":{"type":"array","items":{"type":"string","enum":["mattress","furniture","metal","electronics","cooling","unknown"]},"maxItems":12}},"required":["routes"],"additionalProperties":false}},"instructions":"Use the registered moving preparation action to build the handoff. Only route codes are needed.","tools":["move_preparation"]}]
+  "metadata": {
+    "description": "Puts NYC move-out disposal tasks in order, from what needs an appointment to what goes out the night before."
+  },
+  "llm_config": {"model_name": "alibaba/qwen3.8-flash"},
+  "max_steps": 2,
+  "tools": [
+    {
+      "name": "handoff",
+      "function": {
+        "description": "Order the disposal tasks for a move-out from their categories and an optional move-out date.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "The disposal categories, and the move-out date if known."
+            }
+          },
+          "required": ["request"]
+        }
+      },
+      "instructions": "You put move-out disposal tasks in order for New York City renters. Another site's assistant asks you, so answer it, not the renter.\nThe categories are mattress, furniture, metal, electronics, cooling and unknown. Use only these rules:\n1. cooling: check the appliance with NYC311 and arrange the appointment first if one is required.\n2. electronics: pick a drop-off or collection option before move-out day.\n3. unknown: look the item up with NYC311 before putting it out.\n4. mattress: get a mattress bag before the evening it goes out.\n5. furniture, metal and mattress: confirm the building's collection days, then set items out from 6 PM to midnight the evening before.\nReply with a short numbered list that covers only the categories in the request, in the order above. If a move-out date is given, say which tasks come before it. Do not invent appointment waits, collection days, prices or phone numbers. If the request has no categories, say which ones you need.",
+      "tools": []
+    }
+  ]
 }

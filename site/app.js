@@ -1,11 +1,10 @@
-import {loadHandoff,planDisposal} from "./runtime.js";
+import {classify,preparation,rules} from "./rules.js";
 
 const $ = id => document.getElementById(id);
 let current = [];
 const sample = ["queen mattress","wooden desk","TV","window air conditioner","unknown moving box"];
 const element = (name,text) => Object.assign(document.createElement(name),{textContent:text});
 const status = message => { $("status").textContent = message; };
-const onEvent = event => $("trace").append(element("li",`${event.name}: ${event.description}`));
 
 const signs = {
   "Special collection":{style:"special",headline:"Arrange it first",when:"Before move-out day"},
@@ -14,11 +13,9 @@ const signs = {
   "Recycling":{style:"recycling",headline:"6 PM to midnight",when:"Evening before recycling day"}
 };
 const picks = [...document.querySelectorAll("[data-item]")];
+const limit = 12;
+const same = (left,right) => left.toLowerCase() === right.toLowerCase();
 const lines = () => $("items").value.split(/\r?\n/).map(item => item.trim()).filter(Boolean);
-
-function setBusy(busy) {
-  for (const id of ["run","sample","handoff","download"]) $(id).disabled = busy;
-}
 
 function syncPicks() {
   const listed = lines();
@@ -56,7 +53,7 @@ for (const pick of picks) pick.addEventListener("click",() => {
   const next = listed.includes(pick.dataset.item)
     ? listed.filter(item => item !== pick.dataset.item)
     : [...listed,pick.dataset.item];
-  if (next.length > 12) {
+  if (next.length > limit) {
     status("Your list is full. Remove an item to add another.");
     return;
   }
@@ -71,59 +68,38 @@ $("sample").addEventListener("click", () => {
   $("inventory").requestSubmit();
 });
 
-$("inventory").addEventListener("submit", async event => {
-  event.preventDefault();
-  const items = lines();
-  if (!items.length || items.length > 12 || items.some(item => item.length > 100)) {
-    status("Enter 1 to 12 items, no more than 100 characters per line.");
-    return;
-  }
-  setBusy(true);
-  $("output").hidden = true;
-  $("trace").replaceChildren();
-  $("notes").replaceChildren();
-  status("Checking NYC311 rules…");
-  try {
-    current = await planDisposal(items,{onEvent});
-    render(current);
-    $("output").hidden = false;
-    $("guide").hidden = true;
-    const manual = current.filter(row => row.route === "unknown").length;
-    status(`${current.length} ${current.length === 1 ? "item" : "items"} checked. ${manual || "None"} ${manual === 1 ? "needs" : "need"} a manual lookup.`);
-    $("results-title").focus();
-  } catch (error) {
-    status(error.message);
-  } finally {
-    setBusy(false);
-  }
-});
-
-function approve({origin,purpose}) {
-  const dialog = $("consent");
-  $("origin").textContent = origin;
-  $("purpose").textContent = purpose;
-  dialog.returnValue = "no";
-  return new Promise(resolve => {
-    dialog.addEventListener("close",() => resolve(dialog.returnValue === "yes"),{once:true});
-    dialog.showModal();
-  });
+function check(items) {
+  if (!items.length) return "The list is empty.";
+  if (items.length > limit) return `The list holds up to ${limit} items.`;
+  if (items.some(item => item.length > 100)) return "Keep each item under 100 characters.";
+  return "";
 }
 
-$("handoff").addEventListener("click",async () => {
-  setBusy(true);
-  $("notes").replaceChildren();
-  try {
-    const notes = await loadHandoff(current.map(row => row.route),{approve,onEvent});
-    $("notes").append(...notes.map(note => element("li",note)));
-    status("Move-out reminders ready.");
-    $("notes").setAttribute("tabindex","-1");
-    $("notes").focus();
-  } catch (error) {
-    $("notes").append(element("li",error.message));
-    status(error.message);
-  } finally {
-    setBusy(false);
+function build(items) {
+  current = items.map(item => {
+    const route = classify(item);
+    return {item,route,...rules[route]};
+  });
+  render(current);
+  $("notes").replaceChildren(...preparation(current.map(row => row.route)).map(note => element("li",note)));
+  $("output").hidden = !current.length;
+  $("guide").hidden = Boolean(current.length);
+  const manual = current.filter(row => row.route === "unknown").length;
+  status(current.length
+    ? `${current.length} ${current.length === 1 ? "item" : "items"} checked. ${manual || "None"} ${manual === 1 ? "needs" : "need"} a manual lookup.`
+    : "Your list is empty.");
+}
+
+$("inventory").addEventListener("submit",event => {
+  event.preventDefault();
+  const items = lines();
+  const problem = check(items);
+  if (problem) {
+    status(problem);
+    return;
   }
+  build(items);
+  $("results-title").focus();
 });
 
 $("download").addEventListener("click",() => {
@@ -132,4 +108,47 @@ $("download").addEventListener("click",() => {
   const link = Object.assign(document.createElement("a"),{href:url,download:"curbplan-checklist.txt"});
   link.click();
   setTimeout(() => URL.revokeObjectURL(url),1000);
+});
+
+const look = items => items.map(item => {
+  const category = classify(item);
+  const {type,instruction,source} = rules[category];
+  return {item,category,type,instruction,source};
+});
+
+function revise({add = [],remove = []}) {
+  const before = lines();
+  const missing = remove.filter(item => !before.some(line => same(line,item)));
+  if (missing.length) return {ok:false,reason:`Not on the list: ${missing.join(", ")}.`,field:"remove"};
+  const kept = before.filter(line => !remove.some(item => same(line,item)));
+  const items = [...kept];
+  for (const item of add.map(entry => entry.replace(/\s+/g," ").trim()).filter(Boolean)) {
+    if (!items.some(line => same(line,item))) items.push(item);
+  }
+  if (items.length === before.length && items.every((item,index) => item === before[index])) {
+    return {ok:false,reason:"That would not change the list.",field:"add"};
+  }
+  const problem = items.length ? check(items) : "";
+  return problem ? {ok:false,reason:problem,field:"add"} : {ok:true,items};
+}
+
+// The assistant uses the same list, rules and rendering as the page's own controls.
+export const page = Object.freeze({
+  getState:() => ({
+    list:look(lines()),
+    limit,
+    checklistShown:!$("output").hidden,
+    arrangeFirst:preparation(lines().map(classify)),
+    categories:Object.entries(rules).map(([category,{type,instruction,source}]) => ({category,type,instruction,source}))
+  }),
+  lookUp:items => ({results:look(items)}),
+  checkChange:revise,
+  changeList:change => {
+    const result = revise(change);
+    if (!result.ok) return result;
+    $("items").value = result.items.join("\n");
+    syncPicks();
+    build(result.items);
+    return {ok:true,list:look(result.items)};
+  }
 });

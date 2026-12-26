@@ -11,9 +11,9 @@ export const rules = Object.freeze({
 const supported = [
   ["mattress",/\b(mattress(?:es)?|box springs?|futons?)\b/],
   ["cooling",/\b(air conditioners?|a\/c|ac units?|refrigerators?|fridges?|freezers?|dehumidifiers?)\b/],
-  ["electronics",/\b(tvs?|televisions?|monitors?|laptops?|desktop computers?|computers?|printers?|tablets?)\b/],
-  ["metal",/\b(metal|rigid plastic)\b.*\b(desk|chair|shelf|shelving|bookcase|table|cabinet|bed frame)s?\b/],
-  ["furniture",/\b(couches?|sofas?|armchairs?|wooden (?:desk|chair|shelf|table|cabinet|bed frame)s?|upholstered chairs?|dressers?)\b/]
+  ["electronics",/\b(tvs?|televisions?|monitors?|laptops?|computers?|gaming (?:towers?|pcs?|rigs?)|printers?|tablets?)\b/],
+  ["metal",/\b(metal|rigid plastic)\b.*\b(?:(?:desk|chair|bookcase|table|cabinet|bed frame)s?|shelf|shelves|shelving)\b/],
+  ["furniture",/\b(couch(?:es)?|sofas?|armchairs?|wooden (?:(?:desk|chair|table|cabinet|bed frame)s?|shelf|shelves)|upholstered chairs?|dressers?)\b/]
 ];
 
 export function classify(item) {

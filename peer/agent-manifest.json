@@ -1,15 +1,20 @@
 {
   "version": 1,
+  "brand": "Move-out order",
   "networks": [
     {
       "name": "handoff",
       "front_man": "handoff",
-      "hocon": "handoff.network.json"
+      "hocon": "./handoff.network.json",
+      "description": "Puts NYC move-out disposal tasks in order.",
+      "sample_queries": ["Put these in order for a move-out: mattress, electronics, cooling."]
     }
   ],
-  "peer_policy": {
-    "mode": "closed",
-    "deny_origins": []
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
   },
+  "peer_policy": {"mode": "closed", "deny_origins": []},
   "allowed_peers": []
 }

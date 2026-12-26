@@ -9,34 +9,36 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="CurbPlan agent network">
 <meta property="og:description" content="Inspect CurbPlan's public browser agents.">
-<meta property="og:image" content="https://curbplan-source-linked-nyc-move-out-checklist-7m8bfc9qd5.openbot.site/images/preview.jpg">
+<meta property="og:image" content="https://curbplan.vercel.app/images/preview.jpg">
 <meta property="og:image:alt" content="CurbPlan start screen with a list box and six household items lined up on a curb.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="preload" href="./fonts/overpass.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./style.css">
 <script type="module">
-import {planDisposal} from "./runtime.js";
+const button = document.getElementById("load-network");
+const status = document.getElementById("load-status");
+const output = document.querySelector("#load-result code");
 
-const button = document.getElementById("run-network");
-const status = document.getElementById("run-status");
-const output = document.querySelector("#run-result code");
+async function read(path) {
+  const response = await fetch(path);
+  if (!response.ok) throw new Error(`Could not load ${path} (${response.status}).`);
+  return response.json();
+}
 
 button.addEventListener("click",async () => {
-  const calls = new Map();
   button.disabled = true;
-  status.textContent = "Running…";
-  for (const node of document.querySelectorAll("[data-agent]")) delete node.dataset.calls;
+  status.textContent = "Loading…";
   try {
-    const plan = await planDisposal(["queen mattress","TV"],{
-      onEvent:({name}) => calls.set(name,(calls.get(name) ?? 0) + 1)
-    });
-    output.textContent = JSON.stringify(plan,null,2);
-    for (const [name,count] of calls) {
-      const node = document.querySelector(`[data-agent="${name}"]`);
-      if (node) node.dataset.calls = count === 1 ? "Called once" : `Called ${count} times`;
-    }
-    status.textContent = `Done. ${[...calls.values()].reduce((sum,count) => sum + count,0)} calls, marked on the map below.`;
+    const manifest = await read("./agent-manifest.json");
+    const [entry] = manifest.networks;
+    const network = await read(entry.hocon);
+    const front = entry.front_man;
+    const agents = network.tools.filter(agent => agent.instructions);
+    output.textContent = agents.map(agent =>
+      `${agent.name}${agent.name === front ? " (answers first)" : ""}\n${agent.tools.map(tool => `  can call ${network.link_labels?.[tool] ? `${network.link_labels[tool]} (partner)` : tool}`).join("\n")}`
+    ).join("\n\n");
+    status.textContent = `Loaded. ${agents.length} agents, read from the public files just now.`;
   } catch (error) {
     status.textContent = error.message;
   } finally {
@@ -46,7 +48,7 @@ button.addEventListener("click",async () => {
 </script>
 </head>
 <body>
-<a class="skip" href="#run-network">Skip to the live run</a>
+<a class="skip" href="#load-network">Skip to the live files</a>
 <header class="bar wrap">
   <a class="brand" href="./"><img src="./favicon.svg" alt="" width="32" height="32">CurbPlan</a>
   <a href="./">Back to checklist</a>
@@ -55,44 +57,39 @@ button.addEventListener("click",async () => {
   <div class="net-hero">
     <div class="wrap">
       <h1>Agent network</h1>
-      <p>A planner sends each item to a specialist, and the specialist reads one NYC311-backed rule. All of it runs in your browser, with no account or hosted model.</p>
+      <p>A planner talks to you. A sorter turns your words into plain item names and looks up the NYC311-backed rule. The agents run in your browser, on the AI provider you pick.</p>
     </div>
   </div>
 
   <section class="wrap live" aria-labelledby="live-title">
     <div>
-      <h2 id="live-title">Run it here</h2>
-      <p>This calls the same <code>planDisposal</code> function the checklist uses.</p>
-      <pre tabindex="0" aria-label="Example code"><code>import { planDisposal } from "./runtime.js";
-
-const plan = await planDisposal(
-  ["queen mattress", "TV"],
-  { onEvent: console.log }
-);</code></pre>
-      <button id="run-network">Run the network</button>
-      <p class="status" id="run-status" role="status" aria-live="polite"></p>
+      <h2 id="live-title">Read it live</h2>
+      <p>This page loads the same public files the assistant runs from, and lists what each agent can call. It needs no key.</p>
+      <button id="load-network">Load the agents</button>
+      <p class="status" id="load-status" role="status" aria-live="polite"></p>
+      <p><a href="./#assistant">Talk to the assistant</a></p>
     </div>
     <div>
-      <h3 id="result-label">Result</h3>
-      <pre id="run-result" tabindex="0" aria-labelledby="result-label"><code>Run the network to see the structured result.</code></pre>
+      <h3 id="result-label">Agents and what they can call</h3>
+      <pre id="load-result" tabindex="0" aria-labelledby="result-label"><code>Load the agents to see them here.</code></pre>
     </div>
   </section>
 
   <section class="wrap" aria-labelledby="map-title">
     <h2 id="map-title">Who does what</h2>
     <div class="map">
-      <div class="node front" data-agent="planner"><h3>planner</h3><p>Takes up to 12 items and picks a specialist for each.</p></div>
+      <div class="node front"><h3>planner</h3><p>Answers you, and picks who to ask.</p></div>
       <ul class="lanes">
-        <li class="node" data-agent="bulk"><h3>bulk</h3><p>Furniture, mattresses and metal items.</p></li>
-        <li class="node" data-agent="electronics"><h3>electronics</h3><p>TVs, computers and printers.</p></li>
-        <li class="node" data-agent="cooling"><h3>cooling</h3><p>Fridges, freezers and air conditioners.</p></li>
-        <li class="node" data-agent="unknown"><h3>unknown</h3><p>Marks an item for manual lookup.</p></li>
+        <li class="node"><h3>sorter</h3><p>Turns “gaming tower” into “desktop computer”, then looks up its rule on this page.</p></li>
+        <li class="node"><h3>get_checklist</h3><p>Reads the list you have on the page.</p></li>
+        <li class="node"><h3>change_list</h3><p>Adds or removes items. The page asks you first, every time.</p></li>
+        <li class="node"><h3>Move-out order</h3><p>A partner agent published on another site. It is asked only after you agree.</p></li>
       </ul>
-      <div class="node action" data-agent="lookup_rule"><h3>lookup_rule</h3><p>The one read-only action all four specialists share. It returns the rule and its source link.</p></div>
+      <div class="node action"><h3>look_up_items</h3><p>The rules decide the category, not the AI. No match means “Needs review”, never a guess.</p></div>
     </div>
     <div class="peer">
-      <div><h3>The handoff peer</h3><p>A second network, published separately. The checklist loads it only after you approve each of two public file requests. It receives no item names.</p></div>
-      <a class="button secondary" href="./links.json">View the peer link</a>
+      <div><h3>The partner</h3><p>It puts disposal categories in a sensible order before move-out day. The planner is told to send it only category names and the move-out date, and a card shows you the start of the request first.</p></div>
+      <a class="button secondary" href="https://github.com/kyisaiah47/curbplan/tree/main/peer">View the partner’s files</a>
     </div>
   </section>
 
@@ -100,10 +97,10 @@ const plan = await planDisposal(
     <h2 id="files-title">Read the files</h2>
     <ul class="files">
       <li><a href="./agent-manifest.json">agent-manifest.json</a><p>The public index: which networks exist and which agent answers first.</p></li>
-      <li><a href="./networks/curbplan.network.json">curbplan.network.json</a><p>The planner and specialists, with the input each one accepts.</p></li>
-      <li><a href="./links.json">links.json</a><p>Where the handoff peer is published.</p></li>
-      <li><a href="./runtime.js">runtime.js</a><p>The browser runtime. It checks every call against its declared input.</p></li>
-      <li><a href="https://github.com/kyisaiah47/curbplan">Source repository</a><p>All of the code on GitHub, under the MIT license.</p></li>
+      <li><a href="./curbplan.network.json">curbplan.network.json</a><p>The agents, their instructions and what each one can call.</p></li>
+      <li><a href="./site-actions.js">site-actions.js</a><p>The three things agents can do on the checklist page.</p></li>
+      <li><a href="./runtime/index.js">runtime/index.js</a><p>The official Open Agentic Web browser runtime, unchanged. Apache 2.0.</p></li>
+      <li><a href="https://github.com/kyisaiah47/curbplan">Source repository</a><p>All of the code on GitHub. CurbPlan’s own code is under the MIT license.</p></li>
     </ul>
   </section>
 </main>

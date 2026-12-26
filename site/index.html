@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CurbPlan | A move-out checklist for NYC renters</title>
+<meta name="description" content="Find what to bag, recycle, schedule or look up before moving out in New York City.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CurbPlan">
+<meta property="og:description" content="A source-linked move-out checklist for NYC renters.">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<header class="bar"><a class="brand" href="./"><span aria-hidden="true">↳</span> CurbPlan</a><a href="./network.html">Agent network ↗</a></header>
+<main>
+  <div class="split">
+    <section class="intro" aria-labelledby="title">
+      <p class="eyebrow">NEW YORK CITY / MOVE-OUT</p>
+      <h1 id="title">What goes<br>to the curb?</h1>
+      <p class="intro-copy">Turn the stuff you’re leaving behind into a checklist for pickup, recycling and drop-off.</p>
+      <p class="scope">For household items at NYC residential buildings. Each result links to NYC311.</p>
+    </section>
+    <section class="input-card" aria-labelledby="form-title">
+      <form id="inventory">
+        <h2 id="form-title">List your items</h2>
+        <label for="items">One item per line, up to 12</label>
+        <textarea id="items" rows="6" maxlength="1300" placeholder="e.g. mattress&#10;wooden desk&#10;TV" required></textarea>
+        <div class="actions"><button type="submit" id="run">Build my checklist <span aria-hidden="true">→</span></button><button class="secondary" type="button" id="sample">Try an example</button></div>
+        <p class="privacy">Your list stays in this browser.</p>
+      </form>
+    </section>
+  </div>
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+  <section id="output" hidden aria-labelledby="results-title">
+    <div class="result-head"><h2 id="results-title" tabindex="-1">Your checklist</h2><button class="secondary" id="download">Download checklist</button></div>
+    <ul class="results" id="results"></ul>
+    <div class="peer">
+      <div><h3>What should I arrange first?</h3><p>Load a separate handoff agent in your browser to check for tasks that need a head start.</p></div>
+      <button class="secondary" id="handoff">Check before move-out</button>
+      <ul id="notes"></ul>
+    </div>
+    <details><summary>Agent activity</summary><ol id="trace"></ol></details>
+  </section>
+</main>
+<footer><span>Independent NYC move-out guide</span><a href="https://portal.311.nyc.gov/">NYC311 ↗</a></footer>
+<dialog id="consent" aria-labelledby="consent-title">
+  <form method="dialog">
+    <h2 id="consent-title">Allow peer contact?</h2>
+    <p id="purpose"></p><p id="origin"></p>
+    <p>The request downloads public files. Your items stay here.</p>
+    <div class="actions"><button class="secondary" value="no" autofocus>Decline</button><button value="yes">Allow once</button></div>
+  </form>
+</dialog>
+</body>
+</html>

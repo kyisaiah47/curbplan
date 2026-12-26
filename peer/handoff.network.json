@@ -1,0 +1,4 @@
+{
+  "metadata":{"name":"handoff","description":"Checks a set of disposal routes for things a mover should arrange ahead."},
+  "tools":[{"name":"handoff","function":{"description":"Summarize lead-time and preparation reminders from route codes.","parameters":{"type":"object","properties":{"routes":{"type":"array","items":{"type":"string","enum":["mattress","furniture","metal","electronics","cooling","unknown"]},"maxItems":12}},"required":["routes"],"additionalProperties":false}},"instructions":"Use the registered moving preparation action to build the handoff. Only route codes are needed.","tools":["move_preparation"]}]
+}

@@ -1,0 +1,143 @@
+{
+  "metadata": {
+    "name": "curbplan",
+    "description": "Source-linked move-out disposal checklist for New York City."
+  },
+  "tools": [
+    {
+      "name": "planner",
+      "function": {
+        "description": "Plans disposal for a list of household items in New York City.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "minItems": 1,
+              "maxItems": 12
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "instructions": "Route each item to a disposal specialist. Preserve unidentified items. Offer the handoff peer only if asked.",
+      "tools": [
+        "bulk",
+        "electronics",
+        "cooling",
+        "unknown",
+        "handoff"
+      ]
+    },
+    {
+      "name": "bulk",
+      "function": {
+        "description": "Look up furniture, mattress and metal disposal routes.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "route": {
+              "type": "string",
+              "enum": [
+                "furniture",
+                "mattress",
+                "metal"
+              ]
+            }
+          },
+          "required": [
+            "route"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "instructions": "Return the registered source record for the selected route.",
+      "tools": [
+        "lookup_rule"
+      ]
+    },
+    {
+      "name": "electronics",
+      "function": {
+        "description": "Look up household electronics disposal routes.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "route": {
+              "type": "string",
+              "enum": [
+                "electronics"
+              ]
+            }
+          },
+          "required": [
+            "route"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "instructions": "Return the registered source record for the selected route.",
+      "tools": [
+        "lookup_rule"
+      ]
+    },
+    {
+      "name": "cooling",
+      "function": {
+        "description": "Look up cooling appliance disposal routes.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "route": {
+              "type": "string",
+              "enum": [
+                "cooling"
+              ]
+            }
+          },
+          "required": [
+            "route"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "instructions": "Return the registered source record for the selected route.",
+      "tools": [
+        "lookup_rule"
+      ]
+    },
+    {
+      "name": "unknown",
+      "function": {
+        "description": "Mark an item for manual lookup.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "route": {
+              "type": "string",
+              "enum": [
+                "unknown"
+              ]
+            }
+          },
+          "required": [
+            "route"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "instructions": "Return the registered source record for the selected route.",
+      "tools": [
+        "lookup_rule"
+      ]
+    }
+  ]
+}

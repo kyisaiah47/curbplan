@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "networks": [
+    {
+      "name": "handoff",
+      "front_man": "handoff",
+      "hocon": "handoff.network.json"
+    }
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": []
+  },
+  "allowed_peers": []
+}

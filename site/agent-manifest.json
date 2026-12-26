@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "networks": [
+    {
+      "name": "curbplan",
+      "front_man": "planner",
+      "hocon": "networks/curbplan.network.json",
+      "description": "Build a source-linked move-out disposal checklist for New York City."
+    }
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": []
+  },
+  "brand": "CurbPlan",
+  "allowed_peers": [
+    "https://raw.githubusercontent.com"
+  ],
+  "inference": {
+    "adapter": "browser",
+    "model": "curbplan-router-v1",
+    "type": "deterministic",
+    "requires_credentials": false
+  }
+}

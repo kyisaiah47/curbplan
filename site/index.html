@@ -5,46 +5,98 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CurbPlan | A move-out checklist for NYC renters</title>
 <meta name="description" content="Find what to bag, recycle, schedule or look up before moving out in New York City.">
+<meta name="theme-color" content="#ffc71f">
 <meta property="og:type" content="website">
 <meta property="og:title" content="CurbPlan">
 <meta property="og:description" content="A source-linked move-out checklist for NYC renters.">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://curbplan-source-linked-nyc-move-out-checklist-7m8bfc9qd5.openbot.site/images/preview.jpg">
+<meta property="og:image:alt" content="CurbPlan start screen with a list box and six household items lined up on a curb.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="preload" href="./fonts/overpass.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./style.css">
 <script type="module" src="./app.js"></script>
 </head>
 <body>
-<header class="bar"><a class="brand" href="./"><span aria-hidden="true">↳</span> CurbPlan</a><a href="./network.html">Agent network ↗</a></header>
-<main>
-  <div class="split">
-    <section class="intro" aria-labelledby="title">
-      <p class="eyebrow">NEW YORK CITY / MOVE-OUT</p>
-      <h1 id="title">What goes<br>to the curb?</h1>
-      <p class="intro-copy">Turn the stuff you’re leaving behind into a checklist for pickup, recycling and drop-off.</p>
-      <p class="scope">For household items at NYC residential buildings. Each result links to NYC311.</p>
+<a class="skip" href="#items">Skip to your list</a>
+<div class="scene">
+  <header class="bar wrap">
+    <a class="brand" href="./"><img src="./favicon.svg" alt="" width="32" height="32">CurbPlan</a>
+    <a href="./network.html">Agent network</a>
+  </header>
+  <main>
+    <form id="inventory">
+      <div class="hero wrap">
+        <div class="intro">
+          <h1>What goes to the curb?</h1>
+          <p>Moving out of a New York City apartment? List what you’re leaving behind. Get what to do with each item, with a link to the NYC311 rule.</p>
+        </div>
+        <div class="list">
+          <label for="items">Your items <span>One per line, up to 12</span></label>
+          <textarea id="items" rows="6" maxlength="1300" placeholder="mattress&#10;wooden desk&#10;TV" required></textarea>
+        </div>
+      </div>
+      <fieldset class="picker wrap">
+        <legend>Or tap what you have</legend>
+        <button type="button" data-item="queen mattress" aria-pressed="false">
+          <img src="./images/mattress.webp" alt="" width="600" height="440">
+          <span>Mattress</span></button>
+        <button type="button" data-item="couch" aria-pressed="false">
+          <img src="./images/couch.webp" alt="" width="600" height="289">
+          <span>Couch</span></button>
+        <button type="button" data-item="wooden desk" aria-pressed="false">
+          <img src="./images/desk.webp" alt="" width="600" height="299">
+          <span>Wooden desk</span></button>
+        <button type="button" data-item="metal shelf" aria-pressed="false">
+          <img src="./images/shelf.webp" alt="" width="392" height="600">
+          <span>Metal shelf</span></button>
+        <button type="button" data-item="TV" aria-pressed="false">
+          <img src="./images/tv.webp" alt="" width="600" height="353">
+          <span>TV</span></button>
+        <button type="button" data-item="window air conditioner" aria-pressed="false">
+          <img src="./images/air-conditioner.webp" alt="" width="600" height="314">
+          <span>Window AC</span></button>
+      </fieldset>
+      <div class="road">
+        <div class="wrap">
+          <button type="submit" id="run">Build my checklist</button>
+          <button class="secondary" type="button" id="sample">Try an example</button>
+          <p>Your list stays in this browser.</p>
+          <p class="status" id="status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </form>
+
+    <section id="output" class="wrap" hidden aria-labelledby="results-title">
+      <div class="result-head"><h2 id="results-title" tabindex="-1">Your checklist</h2><button class="secondary" id="download">Download checklist</button></div>
+      <div id="results"></div>
+      <div class="peer">
+        <div><h3>What should I arrange first?</h3><p>A separate handoff agent can point out the tasks that need a head start. It asks before it contacts anything.</p></div>
+        <button class="secondary" id="handoff">Check before move-out</button>
+        <ul id="notes"></ul>
+      </div>
+      <details><summary>Agent activity</summary><ol id="trace"></ol></details>
     </section>
-    <section class="input-card" aria-labelledby="form-title">
-      <form id="inventory">
-        <h2 id="form-title">List your items</h2>
-        <label for="items">One item per line, up to 12</label>
-        <textarea id="items" rows="6" maxlength="1300" placeholder="e.g. mattress&#10;wooden desk&#10;TV" required></textarea>
-        <div class="actions"><button type="submit" id="run">Build my checklist <span aria-hidden="true">→</span></button><button class="secondary" type="button" id="sample">Try an example</button></div>
-        <p class="privacy">Your list stays in this browser.</p>
-      </form>
+
+    <section id="guide" class="wrap" aria-labelledby="guide-title">
+      <h2 id="guide-title">Every item gets one of four signs</h2>
+      <ul class="signs">
+        <li><div class="sign bulk"><b>Bulk trash</b><strong>6 PM to midnight</strong><span>Evening before bulk trash day</span></div><p>Mattresses, box springs, couches, dressers and wooden furniture. Mattresses must be sealed in a bag first.</p></li>
+        <li><div class="sign recycling"><b>Recycling</b><strong>6 PM to midnight</strong><span>Evening before recycling day</span></div><p>Desks, shelves, chairs and bed frames made of metal or rigid plastic.</p></li>
+        <li><div class="sign special"><b>Special collection</b><strong>Arrange it first</strong><span>Before move-out day</span></div><p>TVs, computers and printers. Fridges, freezers and air conditioners.</p></li>
+        <li><div class="sign review"><b>Needs review</b><strong>Look it up</strong><span>Before you set it out</span></div><p>Anything CurbPlan can’t match to a rule. You get a link to NYC311 instead of a guess.</p></li>
+      </ul>
+      <figure class="evening">
+        <img src="./images/curb-evening.webp" width="1942" height="809" loading="lazy" alt="A bagged mattress, a wooden desk and a dresser lined up at the curb on a brownstone block at dusk.">
+        <figcaption>
+          <h2>Curb time starts at 6 PM</h2>
+          <div><p>Bulk trash and recycling go out between 6 PM and midnight, the evening before your collection day. Put out up to six bulk items per collection day.</p><p class="credit">Pictures on this page are AI-made.</p></div>
+        </figcaption>
+      </figure>
     </section>
-  </div>
-  <p class="status" id="status" role="status" aria-live="polite"></p>
-  <section id="output" hidden aria-labelledby="results-title">
-    <div class="result-head"><h2 id="results-title" tabindex="-1">Your checklist</h2><button class="secondary" id="download">Download checklist</button></div>
-    <ul class="results" id="results"></ul>
-    <div class="peer">
-      <div><h3>What should I arrange first?</h3><p>Load a separate handoff agent in your browser to check for tasks that need a head start.</p></div>
-      <button class="secondary" id="handoff">Check before move-out</button>
-      <ul id="notes"></ul>
-    </div>
-    <details><summary>Agent activity</summary><ol id="trace"></ol></details>
-  </section>
-</main>
-<footer><span>Independent NYC move-out guide</span><a href="https://portal.311.nyc.gov/">NYC311 ↗</a></footer>
+  </main>
+</div>
+<footer class="wrap"><p>CurbPlan is an independent guide for NYC residential buildings, not a city service.</p><a href="https://portal.311.nyc.gov/">Visit NYC311</a></footer>
 <dialog id="consent" aria-labelledby="consent-title">
   <form method="dialog">
     <h2 id="consent-title">Allow peer contact?</h2>

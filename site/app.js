@@ -5,32 +5,75 @@ let current = [];
 const sample = ["queen mattress","wooden desk","TV","window air conditioner","unknown moving box"];
 const element = (name,text) => Object.assign(document.createElement(name),{textContent:text});
 const status = message => { $("status").textContent = message; };
-const onEvent = event => $("trace").append(element("li",`${event.name} · ${event.description}`));
+const onEvent = event => $("trace").append(element("li",`${event.name}: ${event.description}`));
+
+const signs = {
+  "Special collection":{style:"special",headline:"Arrange it first",when:"Before move-out day"},
+  "Needs review":{style:"review",headline:"Look it up",when:"Before you set it out"},
+  "Bulk trash":{style:"bulk",headline:"6 PM to midnight",when:"Evening before bulk trash day"},
+  "Recycling":{style:"recycling",headline:"6 PM to midnight",when:"Evening before recycling day"}
+};
+const picks = [...document.querySelectorAll("[data-item]")];
+const lines = () => $("items").value.split(/\r?\n/).map(item => item.trim()).filter(Boolean);
 
 function setBusy(busy) {
   for (const id of ["run","sample","handoff","download"]) $(id).disabled = busy;
 }
 
+function syncPicks() {
+  const listed = lines();
+  for (const pick of picks) pick.setAttribute("aria-pressed",listed.includes(pick.dataset.item));
+}
+
+function renderRow(row,index) {
+  const entry = element("li","");
+  const body = element("div","");
+  const done = Object.assign(element("input",""),{type:"checkbox",id:`done-${index}`});
+  const name = Object.assign(element("label",row.item),{htmlFor:done.id});
+  const source = Object.assign(element("a",row.sourceName),{href:row.source});
+  body.append(name,Object.assign(element("p",row.label),{className:"do"}),element("p",row.instruction),source);
+  entry.append(done,body);
+  return entry;
+}
+
 function render(records) {
-  $("results").replaceChildren(...records.map(row => {
-    const card = element("li","");
-    const badge = element("span",row.type);
-    badge.className = "kind";
-    const source = element("a",row.sourceName + " ↗");
-    source.href = row.source;
-    card.append(badge,element("h3",row.item),element("p",row.label),element("p",row.instruction),source);
-    return card;
+  $("results").replaceChildren(...Object.entries(signs).flatMap(([type,{style,headline,when}]) => {
+    const rows = records.flatMap((row,index) => row.type === type ? [renderRow(row,index)] : []);
+    if (!rows.length) return [];
+    const group = Object.assign(element("div",""),{className:"group"});
+    const sign = Object.assign(element("div",""),{className:`sign ${style}`});
+    const list = element("ul","");
+    sign.append(element("b",type),element("strong",headline),element("span",when));
+    list.append(...rows);
+    group.append(sign,list);
+    return [group];
   }));
 }
 
+$("items").addEventListener("input",syncPicks);
+for (const pick of picks) pick.addEventListener("click",() => {
+  const listed = lines();
+  const next = listed.includes(pick.dataset.item)
+    ? listed.filter(item => item !== pick.dataset.item)
+    : [...listed,pick.dataset.item];
+  if (next.length > 12) {
+    status("Your list is full. Remove an item to add another.");
+    return;
+  }
+  $("items").value = next.join("\n");
+  status("");
+  syncPicks();
+});
+
 $("sample").addEventListener("click", () => {
   $("items").value = sample.join("\n");
+  syncPicks();
   $("inventory").requestSubmit();
 });
 
 $("inventory").addEventListener("submit", async event => {
   event.preventDefault();
-  const items = $("items").value.split(/\r?\n/).map(item => item.trim()).filter(Boolean);
+  const items = lines();
   if (!items.length || items.length > 12 || items.some(item => item.length > 100)) {
     status("Enter 1 to 12 items, no more than 100 characters per line.");
     return;
@@ -44,7 +87,9 @@ $("inventory").addEventListener("submit", async event => {
     current = await planDisposal(items,{onEvent});
     render(current);
     $("output").hidden = false;
-    status(`${current.length} items checked. ${current.filter(row => row.route === "unknown").length} need a manual lookup.`);
+    $("guide").hidden = true;
+    const manual = current.filter(row => row.route === "unknown").length;
+    status(`${current.length} ${current.length === 1 ? "item" : "items"} checked. ${manual || "None"} ${manual === 1 ? "needs" : "need"} a manual lookup.`);
     $("results-title").focus();
   } catch (error) {
     status(error.message);

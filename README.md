@@ -22,4 +22,6 @@ The demo uses a deterministic browser router and needs no account or hosted mode
 - [NYC311 Electronics Disposal](https://portal.311.nyc.gov/article/?kanumber=KA-02385)
 - [NYC311 CFC and Freon Removal](https://portal.311.nyc.gov/article/?kanumber=KA-01792)
 
-CurbPlan is an independent guide. Check the relevant NYC311 page for collection days and requirements. AI-assisted development and research. MIT license.
+CurbPlan is an independent guide. Check the relevant NYC311 page for collection days and requirements. AI-assisted development and research. The pictures in `site/images/` are AI-made with Codex ImageGen; they are illustrations, not photos of real items or places.
+
+The code is under the MIT license. The bundled Overpass fonts are under the [SIL Open Font License](licenses/Overpass-OFL.txt).

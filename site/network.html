@@ -1,5 +1,112 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agent network | CurbPlan</title><meta name="description" content="CurbPlan's public agent manifest, network and browser runtime."><meta property="og:type" content="website"><meta property="og:title" content="CurbPlan agent network"><meta property="og:description" content="Inspect CurbPlan's public browser agents."><meta name="twitter:card" content="summary"><link rel="stylesheet" href="./style.css"></head>
-<body><header class="bar"><a class="brand" href="./"><span aria-hidden="true">↳</span> CurbPlan</a><a href="./">Back to checklist</a></header><main class="network"><h1>Agent network</h1>
-<p>The planner sends each item to a specialist. The specialist reads a source-linked route in the browser. A separate handoff definition can be loaded with your approval.</p>
-<ul><li><a href="./agent-manifest.json">Public manifest</a></li><li><a href="./networks/curbplan.network.json">Planner and specialists (JSON)</a></li><li><a href="./links.json">Peer link map</a></li><li><a href="./runtime.js">Browser runtime (JavaScript)</a></li><li><a href="https://github.com/kyisaiah47/curbplan">Source repository</a></li></ul>
-<p>Call <code>planDisposal(items, {onEvent})</code> from <code>runtime.js</code> to receive structured results. An item list can contain up to twelve strings.</p></main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent network | CurbPlan</title>
+<meta name="description" content="CurbPlan's public agent manifest, network and browser runtime.">
+<meta name="theme-color" content="#ffc71f">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CurbPlan agent network">
+<meta property="og:description" content="Inspect CurbPlan's public browser agents.">
+<meta property="og:image" content="https://curbplan-source-linked-nyc-move-out-checklist-7m8bfc9qd5.openbot.site/images/preview.jpg">
+<meta property="og:image:alt" content="CurbPlan start screen with a list box and six household items lined up on a curb.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="preload" href="./fonts/overpass.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./style.css">
+<script type="module">
+import {planDisposal} from "./runtime.js";
+
+const button = document.getElementById("run-network");
+const status = document.getElementById("run-status");
+const output = document.querySelector("#run-result code");
+
+button.addEventListener("click",async () => {
+  const calls = new Map();
+  button.disabled = true;
+  status.textContent = "Running…";
+  for (const node of document.querySelectorAll("[data-agent]")) delete node.dataset.calls;
+  try {
+    const plan = await planDisposal(["queen mattress","TV"],{
+      onEvent:({name}) => calls.set(name,(calls.get(name) ?? 0) + 1)
+    });
+    output.textContent = JSON.stringify(plan,null,2);
+    for (const [name,count] of calls) {
+      const node = document.querySelector(`[data-agent="${name}"]`);
+      if (node) node.dataset.calls = count === 1 ? "Called once" : `Called ${count} times`;
+    }
+    status.textContent = `Done. ${[...calls.values()].reduce((sum,count) => sum + count,0)} calls, marked on the map below.`;
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+</script>
+</head>
+<body>
+<a class="skip" href="#run-network">Skip to the live run</a>
+<header class="bar wrap">
+  <a class="brand" href="./"><img src="./favicon.svg" alt="" width="32" height="32">CurbPlan</a>
+  <a href="./">Back to checklist</a>
+</header>
+<main>
+  <div class="net-hero">
+    <div class="wrap">
+      <h1>Agent network</h1>
+      <p>A planner sends each item to a specialist, and the specialist reads one NYC311-backed rule. All of it runs in your browser, with no account or hosted model.</p>
+    </div>
+  </div>
+
+  <section class="wrap live" aria-labelledby="live-title">
+    <div>
+      <h2 id="live-title">Run it here</h2>
+      <p>This calls the same <code>planDisposal</code> function the checklist uses.</p>
+      <pre tabindex="0" aria-label="Example code"><code>import { planDisposal } from "./runtime.js";
+
+const plan = await planDisposal(
+  ["queen mattress", "TV"],
+  { onEvent: console.log }
+);</code></pre>
+      <button id="run-network">Run the network</button>
+      <p class="status" id="run-status" role="status" aria-live="polite"></p>
+    </div>
+    <div>
+      <h3 id="result-label">Result</h3>
+      <pre id="run-result" tabindex="0" aria-labelledby="result-label"><code>Run the network to see the structured result.</code></pre>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="map-title">
+    <h2 id="map-title">Who does what</h2>
+    <div class="map">
+      <div class="node front" data-agent="planner"><h3>planner</h3><p>Takes up to 12 items and picks a specialist for each.</p></div>
+      <ul class="lanes">
+        <li class="node" data-agent="bulk"><h3>bulk</h3><p>Furniture, mattresses and metal items.</p></li>
+        <li class="node" data-agent="electronics"><h3>electronics</h3><p>TVs, computers and printers.</p></li>
+        <li class="node" data-agent="cooling"><h3>cooling</h3><p>Fridges, freezers and air conditioners.</p></li>
+        <li class="node" data-agent="unknown"><h3>unknown</h3><p>Marks an item for manual lookup.</p></li>
+      </ul>
+      <div class="node action" data-agent="lookup_rule"><h3>lookup_rule</h3><p>The one read-only action all four specialists share. It returns the rule and its source link.</p></div>
+    </div>
+    <div class="peer">
+      <div><h3>The handoff peer</h3><p>A second network, published separately. The checklist loads it only after you approve each of two public file requests. It receives no item names.</p></div>
+      <a class="button secondary" href="./links.json">View the peer link</a>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="files-title">
+    <h2 id="files-title">Read the files</h2>
+    <ul class="files">
+      <li><a href="./agent-manifest.json">agent-manifest.json</a><p>The public index: which networks exist and which agent answers first.</p></li>
+      <li><a href="./networks/curbplan.network.json">curbplan.network.json</a><p>The planner and specialists, with the input each one accepts.</p></li>
+      <li><a href="./links.json">links.json</a><p>Where the handoff peer is published.</p></li>
+      <li><a href="./runtime.js">runtime.js</a><p>The browser runtime. It checks every call against its declared input.</p></li>
+      <li><a href="https://github.com/kyisaiah47/curbplan">Source repository</a><p>All of the code on GitHub, under the MIT license.</p></li>
+    </ul>
+  </section>
+</main>
+<footer class="wrap"><p>CurbPlan is an independent guide for NYC residential buildings, not a city service.</p><a href="https://portal.311.nyc.gov/">Visit NYC311</a></footer>
+</body>
+</html>

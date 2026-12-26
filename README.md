@@ -2,8 +2,7 @@
 
 A move-out checklist for New York City renters. List what you are leaving behind, and CurbPlan says what to bag, recycle, schedule or look up, with a link to the NYC311 rule.
 
-- Live site: https://curbplan.vercel.app
-- Agent network and public files: https://curbplan.vercel.app/network.html
+- Retired: the site is no longer online. The files are in `site/`.
 
 ## Two ways to use it
 
